@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Resource Center</title>
+
+<style>
+body {margin:0;font-family:Arial;background:#f1f5f9;}
+header {background:#1e293b;color:white;padding:15px;text-align:center;}
+#search {width:90%;padding:10px;margin:10px auto;display:block;border-radius:8px;border:1px solid #ccc;}
+
+.grid {
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+gap:15px;
+padding:15px;
+}
+
+.card {
+background:white;
+border-radius:10px;
+overflow:hidden;
+cursor:pointer;
+}
+
+.card img {width:100%;height:100px;object-fit:cover;}
+.card h3 {margin:0;padding:8px;font-size:14px;}
+
+#gameView {display:none;}
+iframe {width:100%;height:100vh;border:none;}
+
+button {margin:5px;padding:8px;border:none;background:#1e293b;color:white;border-radius:6px;}
+
+#loginScreen {
+position:fixed;width:100%;height:100%;
+background:#0f172a;color:white;
+display:flex;flex-direction:column;
+justify-content:center;align-items:center;
+}
+</style>
+</head>
+
+<body>
+
+<div id="loginScreen">
+<h2>Student Login</h2>
+<input id="username" placeholder="Username"><br><br>
+<input id="password" type="password" placeholder="Password"><br><br>
+<button onclick="login()">Enter</button>
+</div>
+
+<header>📘 Student Resource Center</header>
+
+<input id="search" placeholder="Search tools..." onkeyup="searchGames()">
+
+<div style="text-align:center;">
+<button onclick="filterCategory('all')">All</button>
+<button onclick="filterCategory('action')">Action</button>
+<button onclick="filterCategory('sports')">Sports</button>
+<button onclick="showFavorites()">⭐ Favorites</button>
+</div>
+
+<h3 style="text-align:center;" id="coinsDisplay">Coins: 0</h3>
+
+<div class="grid" id="menu"></div>
+
+<div id="gameView">
+<button onclick="goBack()">⬅ Back</button>
+<iframe id="frame"></iframe>
+</div>
+
+<script>
+
+/* =====================
+   🎮 EDIT GAMES HERE
+===================== */
+const games = [
+{name:"Slope Tool",cat:"action",url:"https://ubg365.github.io/slope/",img:"https://i.imgur.com/1X4JQZQ.png"},
+{name:"Run Simulation",cat:"action",url:"https://ubg365.github.io/run-3/",img:"https://i.imgur.com/7QZ6F8P.png"},
+{name:"Retro Bowl",cat:"sports",url:"https://ubg365.github.io/retro-bowl/",img:"https://i.imgur.com/YpY9YkS.png"},
+{name:"Drift Boss",cat:"action",url:"https://ubg365.github.io/drift-boss/",img:"https://i.imgur.com/0y0y0y0.png"},
+{name:"Tunnel Rush",cat:"action",url:"https://ubg365.github.io/tunnel-rush/",img:"https://i.imgur.com/2yaf2wb.png"},
+{name:"Moto X3M",cat:"sports",url:"https://ubg365.github.io/moto-x3m/",img:"https://i.imgur.com/Jm8XG5p.png"},
+{name:"Basket Random",cat:"sports",url:"https://ubg365.github.io/basket-random/",img:"https://i.imgur.com/B3ZQZ9v.png"},
+{name:"Soccer Random",cat:"sports",url:"https://ubg365.github.io/soccer-random/",img:"https://i.imgur.com/5QFzYpZ.png"},
+{name:"Geometry Dash",cat:"action",url:"https://ubg365.github.io/geometry-dash/",img:"https://i.imgur.com/n7bQp1D.png"},
+{name:"Madalin Cars",cat:"sports",url:"https://ubg365.github.io/madalin-stunt-cars-2/",img:"https://i.imgur.com/YK9nF6x.png"}
+];
+/* ===================== */
+
+let favorites = JSON.parse(localStorage.getItem("favorites")||"[]");
+
+function loadGames(list=games){
+const menu=document.getElementById("menu");
+menu.innerHTML="";
+list.forEach(g=>{
+const div=document.createElement("div");
+div.className="card";
+div.innerHTML=`
+<img src="${g.img}">
+<h3>${g.name}</h3>
+<button onclick="event.stopPropagation();toggleFav('${g.name}')">⭐</button>
+`;
+div.onclick=()=>play(g.url);
+menu.appendChild(div);
+});
+}
+
+function play(url){
+menu.style.display="none";
+search.style.display="none";
+gameView.style.display="block";
+frame.src=url;
+
+let coins=Number(localStorage.getItem("coins")||0)+1;
+localStorage.setItem("coins",coins);
+updateCoins();
+}
+
+function goBack(){
+menu.style.display="grid";
+search.style.display="block";
+gameView.style.display="none";
+}
+
+function searchGames(){
+let input=search.value.toLowerCase();
+loadGames(games.filter(g=>g.name.toLowerCase().includes(input)));
+}
+
+function filterCategory(cat){
+if(cat==="all") return loadGames();
+loadGames(games.filter(g=>g.cat===cat));
+}
+
+function toggleFav(name){
+if(favorites.includes(name)){
+favorites=favorites.filter(f=>f!==name);
+}else{
+favorites.push(name);
+}
+localStorage.setItem("favorites",JSON.stringify(favorites));
+}
+
+function showFavorites(){
+loadGames(games.filter(g=>favorites.includes(g.name)));
+}
+
+function updateCoins(){
+coinsDisplay.innerText="Coins: "+(localStorage.getItem("coins")||0);
+}
+
+/* LOGIN */
+function login(){
+let u=username.value,p=password.value;
+if(!u||!p)return alert("Enter info");
+
+if(!localStorage.getItem("user")){
+localStorage.setItem("user",u);
+localStorage.setItem("pass",p);
+}else{
+if(u!==localStorage.getItem("user")||p!==localStorage.getItem("pass")){
+return alert("Wrong login");
+}
+}
+loginScreen.style.display="none";
+}
+
+window.onload=()=>{
+if(localStorage.getItem("user")) loginScreen.style.display="none";
+loadGames();
+updateCoins();
+};
+
+</script>
+
+</body>
+</html>
